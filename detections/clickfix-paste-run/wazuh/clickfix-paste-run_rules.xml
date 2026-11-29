@@ -52,12 +52,11 @@
     <group>clickfix,</group>
   </rule>
 
-  <!-- 100524: CORRELATION - a RunMRU artifact followed by interpreter execution on the same host -> critical -->
-  <rule id="100524" level="13" frequency="1" timeframe="180">
-    <if_sid>100520,100521,100522</if_sid>
-    <if_matched_sid>100523</if_matched_sid>
+  <!-- 100524: CORRELATION - two paste-and-run signals on one host within 5 min -> critical -->
+  <rule id="100524" level="13" frequency="2" timeframe="300">
+    <if_matched_group>clickfix</if_matched_group>
     <same_field>win.system.computer</same_field>
-    <description>ClickFix paste-and-run confirmed: Run dialog artifact followed by interpreter execution on the same host</description>
+    <description>ClickFix paste-and-run confirmed: multiple paste-and-run signals on the same host</description>
     <mitre><id>T1204.004</id><id>T1059.001</id></mitre>
     <group>clickfix,</group>
   </rule>
