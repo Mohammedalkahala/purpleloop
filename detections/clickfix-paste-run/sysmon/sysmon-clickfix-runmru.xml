@@ -1,0 +1,29 @@
+<!--
+  Sysmon registry monitoring for ClickFix RunMRU (needed for rule 100523).
+
+  The SwiftOnSecurity base config does NOT watch RunMRU, so Sysmon never emits an
+  EventID 13 for the Run-dialog paste artifact. Add this RuleGroup to the Windows
+  endpoints' Sysmon config, then reload Sysmon. The explorer-parent rules
+  (100520-100522) do NOT need this - they fire from ordinary process creation.
+
+  How to apply on office02 (admin PowerShell on the console):
+    # find your active Sysmon config path if you don't know it
+    # then merge this RuleGroup into its <Sysmon><EventFiltering> section, or keep it
+    # as an add-on file and reload:
+    Sysmon64.exe -c C:\path\to\sysmonconfig-with-runmru.xml   # reloads the running config
+    # (use sysmon.exe on 32-bit; -c with a file reloads, -c with no file prints current)
+
+  Verify after reload + a sim run, on office02:
+    Get-WinEvent -LogName Microsoft-Windows-Sysmon/Operational -MaxEvents 200 |
+      Where-Object { $_.Id -eq 13 -and $_.Message -match 'RunMRU' } | Select-Object -First 3 TimeCreated
+-->
+<Sysmon schemaversion="4.90">
+  <EventFiltering>
+    <RuleGroup name="clickfix-runmru" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject name="ClickFix-RunMRU"    condition="contains">\Explorer\RunMRU\</TargetObject>
+        <TargetObject name="ClickFix-TypedPaths" condition="contains">\Explorer\TypedPaths\</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

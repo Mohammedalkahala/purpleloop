@@ -56,10 +56,14 @@ cd ~/purpleloop && ./deploy.sh
 ## Test & grade
 
 1. Snapshot the Windows test VM (office01 / office02).
-2. Run the simulation **on the Windows VM** (PowerShell):
+2. Run the simulation **on the Windows VM's interactive console** (not over SSH — it drives the
+   real Run dialog with SendKeys, so it needs a desktop session; keep hands off the keyboard):
    ```powershell
-   .\sim\simulate.ps1          # all variants, auto-cleanup
+   .\sim\simulate.ps1          # all variants via the real Run dialog
    ```
+   For the RunMRU rule (100523), Sysmon must watch RunMRU first — apply
+   `sysmon/sysmon-clickfix-runmru.xml` and reload Sysmon. The explorer-parent rules
+   (100520–100522) need no Sysmon change.
 3. In Wazuh → Discover, query:
    ```
    rule.groups:clickfix
