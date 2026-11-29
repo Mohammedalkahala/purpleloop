@@ -1,0 +1,50 @@
+title: Explorer Spawning Script Interpreter With Download or Encoded Command (ClickFix)
+id: 2f8c4d6e-1a3b-4c5d-9e7f-0a1b2c3d4e5f
+status: experimental
+description: |
+    Detects explorer.exe spawning a command interpreter (PowerShell, cmd, mshta, and
+    similar) carrying download or encoded arguments. This matches ClickFix / paste-and-run
+    execution launched from the Windows Run dialog or the File Explorer address bar.
+references:
+    - https://redcanary.com/threat-detection-report/techniques/malicious-copy-and-paste/
+author: Mohammed Alkahala
+date: 2026-11-29
+tags:
+    - attack.execution
+    - attack.t1204.004
+    - attack.t1059.001
+    - attack.t1105
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: '\explorer.exe'
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\cmd.exe'
+            - '\mshta.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\curl.exe'
+            - '\rundll32.exe'
+            - '\regsvr32.exe'
+    suspicious:
+        CommandLine|contains:
+            - '-enc'
+            - '-EncodedCommand'
+            - '-w hidden'
+            - '-windowstyle hidden'
+            - '-nop'
+            - 'iwr'
+            - 'Invoke-WebRequest'
+            - 'Invoke-Expression'
+            - 'DownloadString'
+            - 'FromBase64String'
+            - 'http'
+            - 'curl'
+    condition: selection and suspicious
+falsepositives:
+    - Legitimate "Open PowerShell window here" launched from File Explorer
+level: high

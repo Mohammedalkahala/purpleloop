@@ -1,0 +1,45 @@
+title: Suspicious Command Written to Run Dialog History (ClickFix / Paste-and-Run)
+id: 7d3b1e2a-9c4f-4a1b-b8e2-6f0c1d2e3a4b
+status: experimental
+description: |
+    Detects a suspicious command (PowerShell, mshta, curl, and similar) written to the
+    RunMRU registry key by explorer.exe. This is a hallmark artifact of ClickFix /
+    paste-and-run social engineering, where a user is tricked into pasting a command into
+    the Windows Run dialog and pressing Enter.
+references:
+    - https://redcanary.com/threat-detection-report/techniques/malicious-copy-and-paste/
+author: Mohammed Alkahala
+date: 2026-11-29
+tags:
+    - attack.execution
+    - attack.t1204.004
+    - attack.t1059.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\Explorer\RunMRU\'
+    commands:
+        Details|contains:
+            - 'powershell'
+            - 'pwsh'
+            - 'mshta'
+            - 'cmd'
+            - 'curl'
+            - 'wscript'
+            - 'cscript'
+            - 'rundll32'
+            - 'regsvr32'
+            - 'certutil'
+            - 'iwr'
+            - 'invoke-'
+            - 'downloadstring'
+            - 'frombase64string'
+            - 'http'
+    filter_mrulist:
+        TargetObject|endswith: '\RunMRU\MRUList'
+    condition: selection and commands and not filter_mrulist
+falsepositives:
+    - Administrators or power users pasting legitimate commands into the Run dialog
+level: high

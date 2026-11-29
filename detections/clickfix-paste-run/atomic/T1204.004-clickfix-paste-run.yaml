@@ -1,0 +1,33 @@
+attack_technique: T1204.004
+display_name: 'User Execution: Malicious Copy and Paste (ClickFix / Paste-and-Run)'
+atomic_tests:
+  - name: ClickFix paste-and-run via Run dialog (RunMRU + explorer-spawned PowerShell)
+    auto_generated_guid: c1a2b3d4-e5f6-4071-8a9b-0c1d2e3f4a5b
+    description: |
+      Simulates the ClickFix / paste-and-run technique (Red Canary "Malicious Copy and
+      Paste") by writing a representative command to the RunMRU registry key and launching a
+      benign PowerShell process through the Windows shell so that the parent is explorer.exe.
+      Reproduces both detection artifacts with no malicious payload and no real tool download.
+    supported_platforms:
+      - windows
+    input_arguments:
+      runmru_command:
+        description: Command text written to the Run dialog history
+        type: string
+        default: 'powershell -NoProfile -WindowStyle Hidden -Command "Write-Host atomic-clickfix"'
+      exec_args:
+        description: Benign arguments actually executed via the shell
+        type: string
+        default: '-NoProfile -WindowStyle Hidden -Command "Write-Host atomic-clickfix"'
+    executor:
+      name: powershell
+      elevation_required: false
+      command: |
+        $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU'
+        New-Item -Path $run -Force | Out-Null
+        New-ItemProperty -Path $run -Name 'z' -Value ('#{runmru_command}' + '\1') -PropertyType String -Force | Out-Null
+        (New-Object -ComObject Shell.Application).ShellExecute('powershell.exe','#{exec_args}','','open',0)
+        Start-Sleep -Seconds 1
+      cleanup_command: |
+        $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU'
+        Remove-ItemProperty -Path $run -Name 'z' -ErrorAction Ignore
