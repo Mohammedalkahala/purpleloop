@@ -7,7 +7,7 @@
     "enabled": true,
     "query": "AzureActivity | where OperationNameValue contains 'roleAssignments/write' | where ActivityStatusValue == 'Success' | project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, ResourceGroup",
     "queryFrequency": "PT5M",
-    "queryPeriod": "PT1H",
+    "queryPeriod": "PT5M",
     "triggerOperator": "GreaterThan",
     "triggerThreshold": 0,
     "suppressionDuration": "PT1H",
