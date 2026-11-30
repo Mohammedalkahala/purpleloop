@@ -5,7 +5,7 @@
     "description": "Detects a successful Azure role assignment (privilege grant) in the subscription. Role assignments are a common cloud privilege-escalation and persistence step.",
     "severity": "Medium",
     "enabled": true,
-    "query": "AzureActivity | where OperationNameValue has 'Microsoft.Authorization/roleAssignments/write' | where ActivityStatusValue == 'Success' | project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, ResourceGroup",
+    "query": "AzureActivity | where OperationNameValue contains 'roleAssignments/write' | where ActivityStatusValue == 'Success' | project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, ResourceGroup",
     "queryFrequency": "PT5M",
     "queryPeriod": "PT1H",
     "triggerOperator": "GreaterThan",
