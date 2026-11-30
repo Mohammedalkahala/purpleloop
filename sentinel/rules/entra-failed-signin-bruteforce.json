@@ -1,0 +1,21 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "displayName": "Entra ID - failed sign-in brute force",
+    "description": "Detects 5 or more failed Entra ID sign-ins for a single user within the lookback window (password spray / brute force). ATT&CK T1110.",
+    "severity": "Medium",
+    "enabled": true,
+    "query": "SigninLogs | where ResultType != \"0\" | summarize failedAttempts = count(), appsTargeted = make_set(AppDisplayName, 5), sourceIPs = make_set(IPAddress, 5), earliest = min(TimeGenerated), latest = max(TimeGenerated) by UserPrincipalName | where failedAttempts >= 5",
+    "queryFrequency": "PT10M",
+    "queryPeriod": "PT10M",
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0,
+    "suppressionDuration": "PT1H",
+    "suppressionEnabled": false,
+    "tactics": ["CredentialAccess"],
+    "entityMappings": [
+      { "entityType": "Account", "fieldMappings": [ { "identifier": "FullName", "columnName": "UserPrincipalName" } ] }
+    ],
+    "incidentConfiguration": { "createIncident": true }
+  }
+}

@@ -38,6 +38,7 @@ in place rather than creating duplicates — safe to wire into CI.
 | File | Detects | ATT&CK |
 |---|---|---|
 | `azure-rbac-role-assignment.json` | A successful Azure RBAC role assignment (privilege grant) in the subscription | Privilege Escalation, Persistence |
+| `entra-failed-signin-bruteforce.json` | 5+ failed Entra ID sign-ins for one user in the window (password spray / brute force) | Credential Access (T1110) |
 
 ## Data sources
 
@@ -45,9 +46,9 @@ Rules run against logs in the Log Analytics workspace. Current free-to-ingest
 connectors:
 
 - **Azure Activity** — subscription control-plane operations (the `AzureActivity` table)
+- **Microsoft Entra ID** — sign-in, audit, and risk logs (`SigninLogs`, `AuditLogs`, `RiskyUsers`, `UserRiskEvents`), via a `microsoft.aadiam` diagnostic setting (requires Entra ID P2)
 
-Planned: Microsoft 365 audit (`OfficeActivity`), Microsoft Entra ID sign-in and
-audit logs, and Microsoft Defender for Endpoint (`DeviceProcessEvents`,
-`DeviceRegistryEvents`) — the last of which carries the Wazuh detections
-(ClickFix, rogue ScreenConnect) ported into KQL, so the same attack is caught in
-both Wazuh and Sentinel.
+Planned: Microsoft 365 audit (`OfficeActivity`) and Microsoft Defender for
+Endpoint (`DeviceProcessEvents`, `DeviceRegistryEvents`) — the latter carries the
+Wazuh detections (ClickFix, rogue ScreenConnect) ported into KQL, so the same
+attack is caught in both Wazuh and Sentinel.
