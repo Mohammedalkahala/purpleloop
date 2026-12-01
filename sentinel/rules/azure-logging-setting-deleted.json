@@ -1,0 +1,21 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "displayName": "Azure logging setting deleted (impair defenses)",
+    "description": "Detects deletion of an Azure diagnostic/logging setting - telemetry being turned off, a common anti-forensics / defense-evasion step. ATT&CK T1562.008.",
+    "severity": "High",
+    "enabled": true,
+    "query": "AzureActivity | where OperationNameValue contains 'diagnosticSettings/delete' | where ActivityStatusValue == 'Success' | project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, _ResourceId",
+    "queryFrequency": "PT5M",
+    "queryPeriod": "PT5M",
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0,
+    "suppressionDuration": "PT1H",
+    "suppressionEnabled": false,
+    "tactics": ["DefenseEvasion"],
+    "entityMappings": [
+      { "entityType": "Account", "fieldMappings": [ { "identifier": "FullName", "columnName": "Caller" } ] }
+    ],
+    "incidentConfiguration": { "createIncident": true }
+  }
+}

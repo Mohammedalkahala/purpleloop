@@ -39,6 +39,7 @@ in place rather than creating duplicates — safe to wire into CI.
 |---|---|---|
 | `azure-rbac-role-assignment.json` | A successful Azure RBAC role assignment (privilege grant) in the subscription | Privilege Escalation, Persistence |
 | `entra-failed-signin-bruteforce.json` | 5+ failed Entra ID sign-ins for one user in the window (password spray / brute force) | Credential Access (T1110) |
+| `azure-logging-setting-deleted.json` | Deletion of an Azure diagnostic/logging setting (telemetry turned off) | Defense Evasion (T1562.008) |
 
 ## Data sources
 
