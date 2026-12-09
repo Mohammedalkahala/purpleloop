@@ -1,0 +1,29 @@
+<!-- PurpleLoop detection #4: unencrypted HTTP credentials to an internal server
+     Origin: hunt H-0001 (network hygiene baseline, 2026-12-09), not an external report.
+     Needs Suricata EVE alerts from the firewall sensor, with ET Open signature 2006380 enabled.
+     IDs 100530-100531. PROPOSED: not deployed, not yet run through wazuh-logtest.
+     To confirm with wazuh-logtest before deploy: parent 86601 fires first, and same_field works on src_ip/dest_ip. -->
+<group name="ids,suricata,purpleloop,hygiene,cleartext_http_creds,">
+
+  <!-- R1: one request carrying HTTP Basic credentials in the clear to a private (RFC 1918) address.
+       Level 8: each event is kept as evidence without paging anyone. -->
+  <rule id="100530" level="8">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^2006380$</field>
+    <field name="dest_ip" type="pcre2">^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)</field>
+    <description>Cleartext HTTP credentials: Basic auth from $(src_ip) to internal server $(dest_ip):$(dest_port)</description>
+    <mitre><id>T1040</id><id>T1552</id></mitre>
+  </rule>
+
+  <!-- R2: the same client keeps doing it to the same server: a configured client (sync tool, script, mapped drive),
+       not a one-off. 5 hits in 30 minutes, then quiet for an hour so an unfixed client gives at most 24 alerts a day.
+       TEMPORARY level 10 (intended 12): stays under the manager's level-12 email threshold during the before/after capture. -->
+  <rule id="100531" level="10" frequency="5" timeframe="1800" ignore="3600">
+    <if_matched_sid>100530</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <same_field>dest_ip</same_field>
+    <description>Cleartext HTTP credentials sent repeatedly from $(src_ip) to internal server $(dest_ip): a client is configured to sign in without TLS</description>
+    <mitre><id>T1040</id><id>T1552</id></mitre>
+  </rule>
+
+</group>

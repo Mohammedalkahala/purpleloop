@@ -1,0 +1,30 @@
+title: Unencrypted HTTP Basic Credentials Sent to an Internal Server
+id: 7c1d9a52-3e0b-4b6a-9f47-5a2c8e1d4b30
+status: experimental
+description: Detects the Suricata ET signature for HTTP Basic authentication sent without TLS when the destination is a private address. Anyone on the path can read the password, and Basic credentials are often directory credentials.
+references:
+  - https://attack.mitre.org/techniques/T1040/
+  - https://attack.mitre.org/techniques/T1552/
+author: Mohammed Alkahala (PurpleLoop)
+date: 2026-12-09
+tags:
+  - attack.credential-access
+  - attack.t1040
+  - attack.t1552
+logsource:
+  product: suricata
+  service: eve
+detection:
+  selection:
+    event_type: alert
+    alert.signature_id: 2006380
+  internal_dest:
+    dest_ip|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+  condition: selection and internal_dest
+falsepositives:
+  - Legacy devices that only offer HTTP management pages (printers, cameras, UPS cards); allow-list by destination
+  - Health checks that send a fixed, low-value credential over HTTP
+level: medium
