@@ -1,0 +1,19 @@
+[Unit]
+Description=OT HMI/SCADA poller (reads the PLC every 1 s)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=hmi
+Group=hmi
+# args: <PLC host> <port> <setpoint-change interval seconds>. Set PLC_IP to the PLC's address.
+ExecStart=/opt/ot/bin/python -u /opt/ot/hmi_poller.py PLC_IP 502 1200
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

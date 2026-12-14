@@ -1,0 +1,23 @@
+[Unit]
+Description=OT historian-envelope watcher (PurpleLoop)
+After=network.target
+
+[Service]
+# Reads the historian DB and the learned envelope, appends breach events to the
+# Wazuh-collected log. Adjust the three paths and the venv to your install.
+#   envelope.py watch <historian.db> <envelope.json> <events.json>
+ExecStart=/opt/ot/bin/python /opt/ot/envelope.py watch /var/lib/ot/historian.db /etc/ot/envelope.json /var/log/ot/events.json
+User=historian
+Group=historian
+Restart=on-failure
+RestartSec=5
+
+# The watcher only reads the historian DB; keep it that way.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadOnlyPaths=/var/lib/ot
+ReadWritePaths=/var/log/ot
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

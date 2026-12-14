@@ -1,0 +1,5 @@
+{"ot_detector": "modbus_write", "src": "HMI_IP", "dst": "PLC_IP", "address": 0, "tag": "sp_rpm", "value": 1495, "ts": 1700000000.0}
+{"ot_detector": "modbus_write", "src": "ATTACKER_IP", "dst": "PLC_IP", "address": 0, "tag": "sp_rpm", "value": 1800, "ts": 1700000100.0}
+{"ot_detector": "historian_envelope", "tag": "pump_rpm", "value": 1702, "lo": 1426.3, "hi": 1573.7, "out_of_band_s": 30, "breach_start": 1700000105.0, "ts": 1700000135.0, "last_write": {"ts": 1700000100.0, "src": "ATTACKER_IP", "address": 0, "value": 1800}}
+{"ot_detector": "historian_envelope", "tag": "discharge_kpa", "value": 222, "lo": 363.2, "hi": 446.8, "out_of_band_s": 31, "breach_start": 1700000205.0, "ts": 1700000236.0, "last_write": {"ts": 1700000203.0, "src": "ATTACKER_IP", "address": 0, "value": 1100}}
+{"ot_detector": "historian_envelope", "tag": "pump_rpm", "value": 1600, "lo": 1426.3, "hi": 1573.7, "out_of_band_s": 31, "breach_start": 1700000305.0, "ts": 1700000336.0, "last_write": {"ts": 1700000303.0, "src": "HMI_IP", "address": 0, "value": 1600}}

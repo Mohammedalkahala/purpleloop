@@ -1,0 +1,54 @@
+<!-- PurpleLoop OT detection: unauthorized Modbus setpoint write + historian-envelope breach
+     Origin: PurpleLoop OT lab. Tier 1 is a HAI-style process envelope learned from normal history;
+     Tier 2 is a live Modbus attack day against a PLC simulator.
+     Telemetry: newline-JSON events written on the sensor (/var/log/ot/events.json) and shipped by the
+     sensor's Wazuh agent. Two event kinds reach the manager:
+       ot_detector="modbus_write"        one per Modbus write, from historian.py tailing Zeek's
+                                         ICSNPP modbus_detailed.log (carries src = writer's IP)
+       ot_detector="historian_envelope"  a process tag outside its learned band for >= 30 s, from
+                                         envelope.py (the watcher); carries the most recent write (last_write)
+     IDs 100540-100543.
+     BEFORE DEPLOY: set the HMI_IP placeholder in rules 100542 and 100543 (see the comment on them),
+     then validate with wazuh-logtest using wazuh/logtest-samples.json. -->
+<group name="ot,modbus,purpleloop,">
+
+  <!-- R0: any decoded OT detector event. Parent for the rest; level 3 so it is visible but quiet. -->
+  <rule id="100540" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="ot_detector">\w+</field>
+    <description>OT detector event</description>
+  </rule>
+
+  <!-- R1: a process value sat outside its learned historian band past the persistence window.
+       Fires on any envelope breach regardless of who (if anyone) wrote last. -->
+  <rule id="100541" level="12">
+    <if_sid>100540</if_sid>
+    <field name="ot_detector">^historian_envelope$</field>
+    <description>OT: $(tag)=$(value) outside its historian band $(lo) to $(hi) for $(out_of_band_s)s (ICS T0836)</description>
+    <group>ot_signal,</group>
+  </rule>
+
+  <!-- R2 and R3: HMI_IP is a PLACEHOLDER. Set it to the HMI's source address as an anchored regex,
+       for example  ^192\.0\.2\.5$  (RFC 5737 documentation address, swap in your real one), or
+       ^(192\.0\.2\.5|192\.0\.2\.6)$  for several HMIs. Anything that does NOT match is treated as a
+       non-HMI (i.e. unauthorized) writer. -->
+
+  <!-- R2: a Modbus write whose source is not the HMI. The write alone, independent of process effect. -->
+  <rule id="100542" level="10">
+    <if_sid>100540</if_sid>
+    <field name="ot_detector">^modbus_write$</field>
+    <field name="src" negate="yes">^HMI_IP$</field>
+    <description>OT: Modbus write to $(tag)=$(value) from $(src), not the HMI (ICS T1692.001)</description>
+    <group>ot_signal,</group>
+  </rule>
+
+  <!-- R3: an envelope breach whose most recent Modbus write came from a non-HMI source. This is the
+       escalation: the process left its safe band AND an unauthorized actor caused the last write.
+       A breach after a legitimate HMI write stays at 100541 (level 12). -->
+  <rule id="100543" level="13">
+    <if_sid>100541</if_sid>
+    <field name="last_write.src" negate="yes">^HMI_IP$</field>
+    <description>OT: $(tag) left its band after a Modbus write from $(last_write.src), not the HMI (ICS T1692.001, T0836)</description>
+  </rule>
+
+</group>
